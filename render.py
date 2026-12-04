@@ -62,6 +62,16 @@ def draw_wrap(d, x, y, text, f, maxw, max_lines, lh, fill=INK, align="left"):
     return y
 
 
+def pill_w(label):
+    return tw_dummy(label) + 12
+
+
+def tw_dummy(label):
+    from PIL import ImageDraw as _ID
+    _d = _ID.Draw(Image.new("RGB", (4, 4)))
+    return tw(_d, label, font(F_SANS_B, 11))
+
+
 def pill(d, x, y, label):
     f = font(F_SANS_B, 11)
     w = tw(d, label, f) + 12
@@ -277,7 +287,7 @@ LEADS = [
 PANELS = [
     dict(n=4, scene=sc_chip, head="Nvidia lawyer contradicted Huang, lawmakers say",
          summ="Senators pressed CEO Jensen Huang over AI chip exports to China.", src="Reuters", pill="CONFIRMED", pin=(-77, 38.9)),
-    dict(n=5, scene=sc_files, head="Senate unanimous: release Epstein files",
+    dict(n=5, scene=sc_files, head="Senate votes to release Epstein files",
          summ="The bill ordering unredacted records released goes to President Trump.", src="AP", pill="CONFIRMED", pin=(-73, 42)),
     dict(n=6, scene=sc_court, head="Supreme Court split on assault-weapons bans",
          summ="Justices signalled scepticism toward bans on semiautomatic rifles.", src="AP", pill="CONFIRMED", pin=(-81, 35)),
@@ -289,7 +299,7 @@ PANELS = [
          summ="An NSA encryption warning sparked a sell-off; $1.6B in longs wiped.", src="Reuters", pill="CONFIRMED", pin=(-69, 44)),
     dict(n=10, scene=sc_knesset, head="Six Bennett lawmakers break to Eisenkot",
          summ="The group opens coalition talks to replace Netanyahu.", src="Reuters", pill="CONFIRMED", pin=(37.5, 28.5)),
-    dict(n=11, scene=sc_boat, head="200 feared dead as migrant boat runs dry",
+    dict(n=11, scene=sc_boat, head="200 feared dead on migrant boat off Senegal",
          summ="224 missing; 176 reached Nouadhibou, Mauritania, the IOM says.", src="IOM", pill="REPORTED", pin=(-17.4, 14.7)),
     dict(n=12, scene=sc_shield, head="Denmark joins France's nuclear deterrence",
          summ="Copenhagen cites doubts over US reliability in Europe.", src="Reuters", pill="CONFIRMED", pin=(12.6, 55.7)),
@@ -477,7 +487,9 @@ def main():
         yy = draw_wrap(d, x, yy + 1, P["summ"], psumm_f, pw, 3, 12, fill=INK_SOFT)
         assert yy <= y + ph - 16, f"panel {P['n']} text overflows"
         d.text((x, y + ph - 13), P["src"], font=src_f, fill=INK)
-        pill(d, x + pw - 62, y + ph - 15, P["pill"])
+        pw_ = pill_w(P["pill"])
+        assert tw(d, P["src"], src_f) + 6 + pw_ <= pw, f"panel {P['n']} src/pill overlap"
+        pill(d, x + pw - pw_, y + ph - 15, P["pill"])
     mid_bottom = my + 2 * ph + 6
     d.line([M, mid_bottom, W - M, mid_bottom], fill=RULE, width=2)
 
